@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YouTube Thumbnail Maker — Free 1280×720 Thumbnail Creator</title>
+<meta name="description" content="Make eye-catching YouTube thumbnails for free in your browser. Big bold text, gradients, your own background photo, preset styles, and PNG/JPG download at 1280x720.">
+<style>
+  :root{
+    --bg:#0b0b12; --panel:#15151f; --panel2:#1c1c2a; --line:#2a2a3d;
+    --ink:#f4f4f8; --muted:#a1a1b5; --red:#ff0033; --amber:#ffb800; --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(900px 480px at 90% -10%,rgba(255,0,51,.18),transparent 60%),
+               radial-gradient(800px 480px at -10% 0%,rgba(255,184,0,.10),transparent 60%),var(--bg);
+    color:var(--ink);min-height:100vh;padding:28px 16px 48px}
+  .wrap{max-width:1180px;margin:0 auto}
+  header{text-align:center;margin-bottom:24px}
+  header h1{font-size:clamp(1.8rem,4.5vw,2.7rem)}
+  header h1 span{color:var(--red)}
+  header p{color:var(--muted);margin-top:8px;line-height:1.55}
+  .layout{display:grid;grid-template-columns:1.55fr 1fr;gap:20px;align-items:start}
+  @media(max-width:940px){.layout{grid-template-columns:1fr}}
+  .preview-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  canvas{width:100%;height:auto;display:block;border-radius:10px;background:#000;
+    box-shadow:0 16px 40px rgba(0,0,0,.55)}
+  .preview-note{color:var(--muted);font-size:.86rem;margin-top:12px;text-align:center}
+  .downloads{display:flex;gap:10px;margin-top:16px}
+  button{cursor:pointer;border:none;border-radius:11px;font-weight:800;font-size:.98rem;
+    padding:13px 18px;transition:filter .15s,transform .05s;flex:1}
+  button:hover{filter:brightness(1.13)} button:active{transform:scale(.98)}
+  .btn-png{background:var(--red);color:#fff}
+  .btn-jpg{background:var(--amber);color:#241a00}
+  .controls{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .controls h2{font-size:1rem;margin:20px 0 12px}
+  .controls h2:first-child{margin-top:0}
+  label{font-size:.82rem;color:var(--muted);display:block;margin:12px 0 5px;text-transform:uppercase;letter-spacing:.05em}
+  input[type=text],textarea,select{width:100%;background:var(--panel2);border:1px solid var(--line);
+    border-radius:10px;color:var(--ink);padding:11px 12px;font-size:.98rem;outline:none;font-family:inherit}
+  textarea{resize:vertical;min-height:64px}
+  input[type=text]:focus,textarea:focus,select:focus{border-color:var(--red)}
+  input[type=range]{width:100%;accent-color:var(--red)}
+  input[type=color]{width:52px;height:38px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);cursor:pointer;padding:3px}
+  input[type=file]{width:100%;color:var(--muted);font-size:.9rem}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .color-row{display:flex;align-items:center;gap:10px}
+  .color-row span{font-size:.9rem;color:var(--muted)}
+  .presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .preset{flex:none;padding:11px 4px;font-size:.86rem;color:#fff;border:2px solid transparent}
+  .preset.active{border-color:#fff}
+  .preset.gaming{background:linear-gradient(135deg,#6d28d9,#db2777)}
+  .preset.news{background:linear-gradient(135deg,#b91c1c,#7f1d1d)}
+  .preset.vlog{background:linear-gradient(135deg,#f59e0b,#ef4444)}
+  .preset.tutorial{background:linear-gradient(135deg,#0369a1,#0ea5e9)}
+  .swatches{display:flex;gap:8px;flex-wrap:wrap}
+  .swatch{width:42px;height:42px;border-radius:10px;cursor:pointer;border:2px solid transparent;flex:none;padding:0}
+  .swatch.active{border-color:#fff}
+  .toggle{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:.94rem;cursor:pointer;
+    text-transform:none;letter-spacing:0;color:var(--ink)}
+  .toggle input{width:18px;height:18px;accent-color:var(--red)}
+  .emoji-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .emoji-row button{flex:none;background:var(--panel2);border:1px solid var(--line);
+    font-size:1.25rem;padding:6px 10px;border-radius:9px}
+  footer{color:var(--muted);text-align:center;font-size:.88rem;margin-top:24px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🎬 YouTube <span>Thumbnail Maker</span></h1>
+    <p>Design a click-worthy 1280×720 thumbnail in your browser — big bold text, gradients or your own photo, preset styles, instant PNG/JPG download. Free, no sign-up, nothing uploaded.</p>
+  </header>
+
+  <div class="layout">
+    <section class="preview-card" aria-label="Thumbnail preview">
+      <canvas id="thumb" width="1280" height="720"></canvas>
+      <p class="preview-note">Preview is scaled to fit — your download is full <strong>1280 × 720</strong>, YouTube's recommended size.</p>
+      <div class="downloads">
+        <button class="btn-png" id="downloadPng" type="button">⬇ Download PNG</button>
+        <button class="btn-jpg" id="downloadJpg" type="button">⬇ Download JPG</button>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Thumbnail controls">
+      <h2>🎨 Preset styles</h2>
+      <div class="presets">
+        <button class="preset gaming" data-preset="gaming" type="button">🎮 Gaming</button>
+        <button class="preset news" data-preset="news" type="button">📰 News</button>
+        <button class="preset vlog" data-preset="vlog" type="button">📸 Vlog</button>
+        <button class="preset tutorial" data-preset="tutorial" type="button">🛠 Tutorial</button>
+      </div>
+
+      <h2>✍️ Text</h2>
+      <label for="title">Main title (one line per row)</label>
+      <textarea id="title">I TRIED IT
+FOR 30 DAYS!</textarea>
+      <label for="subtitle">Subtitle / second line</label>
+      <input type="text" id="subtitle" value="The results shocked me 😱">
+      <label for="badge">Corner badge (optional)</label>
+      <input type="text" id="badge" value="NEW VIDEO">
+      <label for="sticker">Big emoji / sticker (optional)</label>
+      <input type="text" id="sticker" value="🔥" maxlength="8">
+      <div class="emoji-row" id="emojiRow" aria-label="Quick emoji picker"></div>
+
+      <div class="row">
+        <div>
+          <label for="titleSize">Title size</label>
+          <input type="range" id="titleSize" min="60" max="220" value="150">
+        </div>
+        <div>
+          <label for="subtitleSize">Subtitle size</label>
+          <input type="range" id="subtitleSize" min="28" max="110" value="58">
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="textX">Text left ↔ right</label>
+          <input type="range" id="textX" min="4" max="96" value="6">
+        </div>
+        <div>
+          <label for="textY">Text top ↕ bottom</label>
+          <input type="range" id="textY" min="8" max="88" value="38">
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>Title colour</label>
+          <div class="color-row"><input type="color" id="titleColor" value="#ffffff"><span>fill</span></div>
+        </div>
+        <div>
+          <label>Accent colour</label>
+          <div class="color-row"><input type="color" id="accentColor" value="#ffb800"><span>subtitle &amp; badge</span></div>
+        </div>
+      </div>
+      <label class="toggle"><input type="checkbox" id="outline" checked> Thick black outline + shadow (best for clicks)</label>
+      <label class="toggle"><input type="checkbox" id="uppercase" checked> Title in ALL CAPS</label>
+      <label for="align">Text alignment</label>
+      <select id="align">
+        <option value="left" selected>Left</option>
+        <option value="center">Center</option>
+        <option value="right">Right</option>
+      </select>
+
+      <h2>🖼 Background</h2>
+      <label>Gradient themes</label>
+      <div class="swatches" id="swatches"></div>
+      <label for="bgUpload">…or upload your own background image</label>
+      <input type="file" id="bgUpload" accept="image/*">
+      <label for="darken">Darken background (helps text pop)</label>
+      <input type="range" id="darken" min="0" max="80" value="25">
+      <label for="stickerSize">Emoji / sticker size</label>
+      <input type="range" id="stickerSize" min="60" max="420" value="230">
+    </section>
+  </div>
+
+  <footer>Tip: keep titles to 3–5 big words — most viewers see thumbnails tiny on a phone.<br>
+  Open source · MIT License · Your images never leave your device</footer>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const canvas = $("thumb"), ctx = canvas.getContext("2d");
+const W = 1280, H = 720;
+
+const GRADIENTS = [
+  ["#6d28d9","#db2777"], ["#b91c1c","#450a0a"], ["#f59e0b","#ef4444"],
+  ["#0369a1","#0ea5e9"], ["#065f46","#10b981"], ["#111827","#374151"],
+  ["#7c2d12","#f97316"], ["#831843","#ec4899"], ["#1e3a8a","#7c3aed"],
+  ["#000000","#1f2937"]
+];
+let gradientIndex = 0;
+let bgImage = null;
+
+const PRESETS = {
+  gaming:   { gradient:0, title:"EPIC WIN!\nFINAL BOSS", subtitle:"You won't believe the ending 🎮", badge:"LIVE",      sticker:"🎮", titleColor:"#ffffff", accentColor:"#f0abfc", titleSize:165 },
+  news:     { gradient:1, title:"BREAKING\nNEWS",       subtitle:"What happened today — full story", badge:"BREAKING", sticker:"🚨", titleColor:"#ffffff", accentColor:"#fde047", titleSize:175 },
+  vlog:     { gradient:2, title:"MY DAY IN\nCANADA 🇨🇦",  subtitle:"Come along with me!",               badge:"VLOG",     sticker:"📸", titleColor:"#ffffff", accentColor:"#fef08a", titleSize:150 },
+  tutorial: { gradient:3, title:"HOW TO\nDO IT EASY",   subtitle:"Step by step for beginners",        badge:"TUTORIAL", sticker:"💡", titleColor:"#ffffff", accentColor:"#bae6fd", titleSize:155 }
+};
+
+/* Build gradient swatches */
+const swatchWrap = $("swatches");
+GRADIENTS.forEach(([a,b], i) => {
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.className = "swatch" + (i === 0 ? " active" : "");
+  btn.style.background = `linear-gradient(135deg, ${a}, ${b})`;
+  btn.title = `Gradient ${i+1}`;
+  btn.addEventListener("click", () => {
+    gradientIndex = i; bgImage = null; $("bgUpload").value = "";
+    swatchWrap.querySelectorAll(".swatch").forEach((el,j) => el.classList.toggle("active", j === i));
+    draw();
+  });
+  swatchWrap.appendChild(btn);
+});
+
+/* Quick emoji picker */
+["🔥","😱","🤯","💰","🚀","❤️","👍","⚡","🎯","🏆","😂","👀"].forEach(e => {
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.textContent = e; btn.title = "Use " + e;
+  btn.addEventListener("click", () => { $("sticker").value = e; draw(); });
+  $("emojiRow").appendChild(btn);
+});
+
+function drawBackground(){
+  if (bgImage){
+    // Cover-fit the uploaded image
+    const scale = Math.max(W / bgImage.width, H / bgImage.height);
+    const w = bgImage.width * scale, h = bgImage.height * scale;
+    ctx.drawImage(bgImage, (W - w) / 2, (H - h) / 2, w, h);
+  } else {
+    const [a,b] = GRADIENTS[gradientIndex];
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, a); g.addColorStop(1, b);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // Soft decorative circles
+    ctx.save();
+    ctx.globalAlpha = 0.14; ctx.fillStyle = "#ffffff";
+    [[1120,90,240],[1180,640,170],[90,660,130]].forEach(([x,y,r]) => {
+      ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+    });
+    ctx.restore();
+  }
+  const darken = +$("darken").value / 100;
+  if (darken > 0){ ctx.fillStyle = `rgba(0,0,0,${darken})`; ctx.fillRect(0,0,W,H); }
+}
+
+function drawTextBlock(){
+  const align = $("align").value;
+  const xPct = +$("textX").value / 100, yPct = +$("textY").value / 100;
+  const anchorX = align === "center" ? W/2 : align === "right" ? W - 56 : Math.max(40, W * xPct);
+  let y = H * yPct;
+
+  ctx.textAlign = align;
+  ctx.textBaseline = "middle";
+  ctx.lineJoin = "round";
+
+  const outline = $("outline").checked;
+  const titleSize = +$("titleSize").value;
+  let title = $("title").value.trim();
+  if ($("uppercase").checked) title = title.toUpperCase();
+  const lines = title.split("\n").map(s => s.trim()).filter(Boolean);
+
+  ctx.font = `900 ${titleSize}px "Arial Black", Arial, sans-serif`;
+  const lineHeight = titleSize * 1.04;
+  y -= (lines.length - 1) * lineHeight / 2;
+
+  for (const line of lines){
+    if (outline){
+      ctx.save();
+      ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = 0;
+      ctx.shadowOffsetX = titleSize * 0.045; ctx.shadowOffsetY = titleSize * 0.045;
+      ctx.strokeStyle = "#000"; ctx.lineWidth = titleSize * 0.16;
+      ctx.strokeText(line, anchorX, y);
+      ctx.restore();
+    }
+    ctx.fillStyle = $("titleColor").value;
+    ctx.fillText(line, anchorX, y);
+    y += lineHeight;
+  }
+
+  const subtitle = $("subtitle").value.trim();
+  if (subtitle){
+    const subSize = +$("subtitleSize").value;
+    ctx.font = `800 ${subSize}px Arial, sans-serif`;
+    const subY = y + subSize * 0.75;
+    if (outline){
+      ctx.strokeStyle = "#000"; ctx.lineWidth = subSize * 0.18;
+      ctx.strokeText(subtitle, anchorX, subY);
+    }
+    ctx.fillStyle = $("accentColor").value;
+    ctx.fillText(subtitle, anchorX, subY);
+  }
+}
+
+function drawBadgeAndSticker(){
+  const badge = $("badge").value.trim().toUpperCase();
+  if (badge){
+    ctx.font = "900 40px Arial, sans-serif";
+    const tw = ctx.measureText(badge).width;
+    const bw = tw + 44, bh = 64, bx = 36, by = 32;
+    ctx.save();
+    ctx.fillStyle = $("accentColor").value;
+    ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 12); ctx.fill();
+    ctx.fillStyle = "#111"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(badge, bx + bw/2, by + bh/2 + 2);
+    ctx.restore();
+  }
+  const sticker = $("sticker").value.trim();
+  if (sticker){
+    const size = +$("stickerSize").value;
+    ctx.save();
+    ctx.font = `${size}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
+    ctx.fillText(sticker, W - size * 0.62, H - size * 0.58);
+    ctx.restore();
+  }
+}
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  drawBackground();
+  drawTextBlock();
+  drawBadgeAndSticker();
+}
+
+/* Controls */
+["title","subtitle","badge","sticker","titleSize","subtitleSize","textX","textY",
+ "titleColor","accentColor","outline","uppercase","align","darken","stickerSize"]
+ .forEach(id => $(id).addEventListener("input", draw));
+
+$("bgUpload").addEventListener("change", e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const img = new Image();
+  img.onload = () => { bgImage = img; draw(); };
+  img.src = URL.createObjectURL(file);
+});
+
+document.querySelectorAll("[data-preset]").forEach(btn =>
+  btn.addEventListener("click", () => {
+    const p = PRESETS[btn.dataset.preset];
+    document.querySelectorAll("[data-preset]").forEach(b => b.classList.toggle("active", b === btn));
+    gradientIndex = p.gradient; bgImage = null; $("bgUpload").value = "";
+    swatchWrap.querySelectorAll(".swatch").forEach((el,j) => el.classList.toggle("active", j === p.gradient));
+    $("title").value = p.title; $("subtitle").value = p.subtitle;
+    $("badge").value = p.badge; $("sticker").value = p.sticker;
+    $("titleColor").value = p.titleColor; $("accentColor").value = p.accentColor;
+    $("titleSize").value = p.titleSize;
+    draw();
+  }));
+
+function download(format){
+  const mime = format === "jpg" ? "image/jpeg" : "image/png";
+  const link = document.createElement("a");
+  link.download = "youtube-thumbnail-1280x720." + format;
+  link.href = canvas.toDataURL(mime, 0.92);
+  link.click();
+}
+$("downloadPng").addEventListener("click", () => download("png"));
+$("downloadJpg").addEventListener("click", () => download("jpg"));
+
+draw();
+</script>
+</body>
+</html>
